@@ -1,6 +1,63 @@
 from google.genai import types
 from functions.get_files_info import file_info_ai
+from functions.get_file_content import file_content_ai
+from functions.run_python_file import run_python_file_ai
+from functions.write_file import write_file_ai
+from functions.get_file_content import get_file_content
+from functions.get_files_info import get_files_info
+from functions.run_python_file import run_python_file
+from functions.write_file import write_file
+
+from collections.abc import Callable
+
+function_map: dict[str, Callable[..., str]] = {
+    "get_file_content": get_file_content,
+    "get_files_info": get_files_info,
+    "run_python_file": run_python_file,
+    "write_file": write_file,
+}
 
 available_functions = types.Tool(
-    function_declarations=[file_info_ai()],
-)
+    function_declarations=[file_info_ai(), file_content_ai(), run_python_file_ai(), write_file_ai()],
+)   
+
+
+def call_function(
+    function_call: types.FunctionCall, verbose: bool = False
+) -> types.Content:
+
+    function_name = function_call.name or ""
+
+    if function_name not in function_map:
+        return types.Content(
+            role="tool",
+            parts=[
+                types.Part.from_function_response(
+                    name=function_name,
+                    response={"error": f"Unknown function: {function_name}"},
+                )
+            ],
+        )
+    
+
+    args = dict(function_call.args) if function_call.args else {}
+    args["working_directory"] = "./calculator"
+
+    function_result = function_map[function_name](**args)
+
+    if verbose:
+        print(f"Calling function: {function_call.name}({function_call.args})")
+
+    else:
+        print(f"Calling function: {function_call.name}")
+
+
+    return types.Content(
+        role="tool",
+        parts=[
+            types.Part.from_function_response(
+                name=function_name,
+                response={"result": function_result},
+            )
+        ],
+    )

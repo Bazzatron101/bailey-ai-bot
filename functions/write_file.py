@@ -18,11 +18,34 @@ def write_file(working_directory: str, file_path: str, content: str) -> str:
 
         with open(target_file, "w") as f:
             f.write(content)
-            
+
         return f'Successfully wrote to "{file_path}" ({len(content)} characters written)'
         
     except Exception as e:
         return f'Error: {str(e)}'
+    
+def write_file_ai():
+    from google.genai import types
+
+    schema_write_file = types.FunctionDeclaration(
+        name="write_file",
+        description="Writes content to a specified file relative to the working directory, creating parent directories if needed. Returns success or error message.",
+        parameters=types.Schema(
+            type=types.Type.OBJECT,
+            properties={
+                "file_path": types.Schema(
+                    type=types.Type.STRING,
+                    description="Path to the file to write to, relative to the working directory",
+                ),
+                "content": types.Schema(
+                    type=types.Type.STRING,
+                    description="Content to write to the file",
+                ),
+            },
+            required=["file_path", "content"],
+        ),
+    )
+    return schema_write_file
     
 
     

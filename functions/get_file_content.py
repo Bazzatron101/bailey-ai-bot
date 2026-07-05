@@ -27,3 +27,21 @@ def get_file_content(working_directory: str, file_path: str) -> str:
     except Exception as e:
         return f'Error: {str(e)}'
 
+def file_content_ai():
+    from google.genai import types
+
+    schema_get_file_content = types.FunctionDeclaration(
+        name="get_file_content",
+        description="Reads the content of a specified file relative to the working directory, returning up to 10,000 characters",
+        parameters=types.Schema(
+            type=types.Type.OBJECT,
+            properties={
+                "file_path": types.Schema(
+                    type=types.Type.STRING,
+                    description="Path to the file to read, relative to the working directory",
+                ),
+            },
+            required=["file_path"],
+        ),
+    )
+    return schema_get_file_content
